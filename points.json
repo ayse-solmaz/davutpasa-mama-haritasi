@@ -1,0 +1,80 @@
+[
+  {
+    "id": "pmx7ufv0qcx0e",
+    "name": "fef kedi",
+    "type": [
+      "kedi"
+    ],
+    "water": true,
+    "note": "",
+    "lat": 41.028268,
+    "lng": 28.892131,
+    "createdAt": "2026-12-03T17:43:38.954Z"
+  },
+  {
+    "id": "pmx7uh14hd5k7",
+    "name": "iibf kedi",
+    "type": [
+      "kedi"
+    ],
+    "water": true,
+    "note": "",
+    "lat": 41.0295,
+    "lng": 28.893092,
+    "createdAt": "2026-12-03T17:44:33.521Z"
+  },
+  {
+    "id": "pmx7ujunswatz",
+    "name": "fsm kedi",
+    "type": [
+      "kedi",
+      "köpek",
+      "kuş"
+    ],
+    "water": true,
+    "note": "",
+    "lat": 41.030113,
+    "lng": 28.885117,
+    "createdAt": "2026-12-03T17:46:45.112Z"
+  },
+  {
+    "id": "pmx7ukyhndkiy",
+    "name": "a101 yanı kedi",
+    "type": [
+      "kedi",
+      "köpek",
+      "kuş"
+    ],
+    "water": true,
+    "note": "",
+    "lat": 41.026498,
+    "lng": 28.887638,
+    "createdAt": "2026-12-03T17:47:36.731Z"
+  },
+  {
+    "id": "pmx7umuv88rzu",
+    "name": "otobüs durağı yanındaki kedi besleme yeri",
+    "type": [
+      "kedi",
+      "köpek",
+      "kuş"
+    ],
+    "water": true,
+    "note": "",
+    "lat": 41.021159,
+    "lng": 28.898151,
+    "createdAt": "2026-12-03T17:49:05.348Z"
+  },
+  {
+    "id": "pmx7uo8mg2b94",
+    "name": "eef kedi besleme alanı",
+    "type": [
+      "kedi"
+    ],
+    "water": true,
+    "note": "",
+    "lat": 41.029053,
+    "lng": 28.889907,
+    "createdAt": "2026-12-03T17:50:09.832Z"
+  }
+]

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davutpaşa Mama Haritası</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="panel">
+  <header>
+    <h1>🐾 Davutpaşa Kampüsü</h1>
+    <p class="sub">Kampüsteki kedi, köpek ve kuşlar için mama &amp; su noktaları</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="points">Yemek noktaları</button>
+    <button class="tab" data-tab="buildings">Binalar</button>
+    <button class="tab" data-tab="compare">Karşılaştırma</button>
+  </nav>
+
+  <section id="tab-points" class="tabpane active">
+    <p id="sync" class="sync">Noktalar yükleniyor…</p>
+    <div class="actions">
+      <button id="btn-add" class="primary" hidden>＋ Nokta ekle</button>
+      <button id="btn-nearest" class="primary">En yakın mama noktası</button>
+      <button id="btn-locate">📍 Konumum</button>
+    </div>
+    <p id="mode-hint" class="hint banner" hidden></p>
+    <label class="from">Neredesiniz?
+      <select id="from"><option value="">Haritaya tıklayarak seçin</option></select>
+    </label>
+    <div class="filters">
+      <label><input type="checkbox" data-f="kedi" checked> 🐱 Kedi</label>
+      <label><input type="checkbox" data-f="köpek" checked> 🐶 Köpek</label>
+      <label><input type="checkbox" data-f="kuş" checked> 🐦 Kuş</label>
+    </div>
+    <ul id="point-list" class="list"></ul>
+    <p id="empty" class="hint">Henüz nokta eklenmemiş.</p>
+    <details class="io">
+      <summary>Yönetici</summary>
+      <p class="hint">Noktaları ekleyip düzenlemek için yönetici moduna geçin. Değişiklikler önce bu tarayıcıda taslak olarak tutulur; yayına almak için listeyi kopyalayıp sitedeki <code>points.json</code> dosyasına koyun.</p>
+      <div class="actions"><button id="btn-admin">Yönetici modu</button></div>
+      <div id="admin-tools" hidden>
+        <div class="actions">
+          <button id="btn-export">JSON'u kopyala</button>
+          <button id="btn-download">points.json indir</button>
+          <label class="btnlike">İçe aktar<input id="file-import" type="file" accept=".json,application/json" hidden></label>
+          <button id="btn-reset">Taslağı sil</button>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <section id="tab-buildings" class="tabpane">
+    <input id="search" type="search" placeholder="Bina ara (ör. Kütüphane, Yemekhane, D Blok)">
+    <ul id="building-list" class="list"></ul>
+  </section>
+
+  <section id="tab-compare" class="tabpane">
+    <p>Üç kaynak karşılaştırıldı: <b>OpenStreetMap</b> vektör verisi, <b>OSM</b> çizim haritası ve <b>Esri uydu</b> görüntüsü.</p>
+    <label class="switch"><input type="checkbox" id="swipe-toggle"> Haritada kaydırmalı karşılaştırma (sol: OSM, sağ: uydu)</label>
+    <label class="switch"><input type="checkbox" id="outline-toggle" checked> OSM bina sınırlarını göster</label>
+    <h3>Bulgular</h3>
+    <ul class="findings">
+      <li>OSM bina sınırları uydu görüntüsüyle birkaç metre içinde örtüşüyor; kampüs sınırı ve yollar da doğru konumda.</li>
+      <li>OSM'de kampüs sınırının içinde <b>146 bina</b> var, toplam taban alanı yaklaşık <b>151 bin m²</b>; bunların 62'sinin adı var.</li>
+      <li>Avlulu büyük yapılar (ör. Kimya-Metalurji Fakültesi) OSM'de "multipolygon" olarak tutuluyor; basit araçlar bunları atlayabiliyor.</li>
+      <li>Uyduda görülüp OSM'de bina olarak çizilmemiş birkaç küçük yapı var (ör. Kapalı Yüzme Havuzu'nun yanındaki beyaz çatılı yapı).</li>
+      <li>Yürüyüş yolları (patikalar, Ortabahçe içi) OSM'de çok ayrıntılı; uydu görüntüsünde ağaçların altında kalıyor. Yol tarifi bu yüzden OSM yol ağıyla yapılıyor.</li>
+      <li>Resmi YTÜ sitesinde indirilebilir bir kampüs krokisi bulunamadı.</li>
+    </ul>
+    <h3>İndirilen haritalar</h3>
+    <div class="gallery">
+      <a href="harita/osm.jpg" target="_blank"><img src="harita/osm.jpg" alt="OSM haritası"><span>OSM</span></a>
+      <a href="harita/uydu.jpg" target="_blank"><img src="harita/uydu.jpg" alt="Uydu görüntüsü"><span>Uydu</span></a>
+      <a href="karsilastirma/uydu_osm_bindirme.jpg" target="_blank"><img src="karsilastirma/uydu_osm_bindirme.jpg" alt="Uydu ve OSM bindirme"><span>Bindirme</span></a>
+    </div>
+  </section>
+
+  <footer>Harita verisi © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> katkıcıları (ODbL) · Uydu © Esri, Maxar, Earthstar Geographics</footer>
+</aside>
+
+<main id="map"></main>
+<input id="swipe" type="range" min="0" max="100" value="50" hidden aria-label="Karşılaştırma kaydırıcısı">
+<div id="toast" role="status" hidden></div>
+
+<dialog id="dlg">
+  <form id="point-form">
+    <h2 id="dlg-title">Yemek noktası</h2>
+    <label>Ad / tarif
+      <input name="name" required maxlength="80" placeholder="ör. Kütüphane arkası, bankın yanı">
+    </label>
+    <fieldset>
+      <legend>Hangi hayvanlar için?</legend>
+      <label><input type="checkbox" name="type" value="kedi"> 🐱 Kedi</label>
+      <label><input type="checkbox" name="type" value="köpek"> 🐶 Köpek</label>
+      <label><input type="checkbox" name="type" value="kuş"> 🐦 Kuş</label>
+    </fieldset>
+    <label class="inline"><input type="checkbox" name="water"> 💧 Su kabı da var</label>
+    <label>Not
+      <textarea name="note" rows="3" maxlength="300" placeholder="ör. Kapak sarı, sabah 9'da dolduruluyor"></textarea>
+    </label>
+    <menu>
+      <button type="button" id="dlg-cancel">Vazgeç</button>
+      <button type="submit" class="primary">Kaydet</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="ask">
+  <form id="ask-form">
+    <p id="ask-text"></p>
+    <menu>
+      <button type="button" id="ask-no">Vazgeç</button>
+      <button type="submit" class="primary" id="ask-yes">Evet</button>
+    </menu>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="campus.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
